@@ -1,2 +1,4 @@
 /target
 compiled/
+# scripts/dist.sh's patches to a local edom checkout.
+/.cargo

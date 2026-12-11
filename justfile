@@ -1,4 +1,6 @@
-# Run inside edom's dev shell: `nix develop /Users/stevenschaefer/edom -c just <recipe>`.
+# Run inside edom's dev shell: `nix develop ../edom -c just <recipe>`, with edom checked
+# out beside this repository and patched in (`scripts/dist.sh PATH-TO-THIS-REPOSITORY
+# patch` in that checkout; README, "Requires").
 
 default: check
 

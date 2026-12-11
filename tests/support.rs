@@ -1,7 +1,8 @@
 //! What the tests share: an edom with its real Racket runtime and the Lisp package
-//! `edom-lamd` declared with `use-package #:load-path` and `#:mode`, trusted with the
-//! owner's typed yes and loaded in a sandboxed runtime of its own, as the owner's init loads
-//! it (edom decision 0191); a project on the real file system; and a fake `just`.
+//! `edom-lamd` declared with `use-package #:load-path`, at once or lazily with `#:mode`,
+//! trusted with the owner's typed yes and loaded in a sandboxed runtime of its own, as the
+//! owner's init loads it (edom decision 0191); a project on the real file system; and a
+//! fake `just`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -35,8 +36,38 @@ pub struct Lamd {
     pub processes: Arc<MemProcesses>,
 }
 
+/// The owner's init declares the package with `#:demand #t` and `auto-mode-alist`, which
+/// every edom with `lamd-ts-mode` takes.
+const DEMAND: &str =
+    "#:demand #t)\n(add-to-list 'auto-mode-alist '(\"\\\\.lamd\\\\'\" . lamd-mode))";
+/// The owner's init declares the package lazily, with `#:mode`: an edom with lazy major
+/// modes (its SYN-0011) loads it at the first `.lamd` file.
+const LAZY: &str = "#:mode (\"\\\\.lamd\\\\'\" . lamd-mode))";
+
 impl Lamd {
+    /// An edom whose init declares the package with `#:demand #t`, trusted and loaded.
     pub fn new(tag: &str) -> Lamd {
+        let mut lamd = Lamd::start(tag, DEMAND);
+        lamd.until("the package loaded", |s| {
+            s.editor.package_enabled(PACKAGE)
+                && s.editor.command("lamd-check").is_some()
+                && !s.editor.is_lazy_stub("lamd-check")
+        });
+        lamd
+    }
+
+    /// An edom whose init declares the package lazily with `#:mode`, trusted, not loaded:
+    /// `lamd-mode` is a stub.
+    pub fn lazy(tag: &str) -> Lamd {
+        let mut lamd = Lamd::start(tag, LAZY);
+        lamd.settle();
+        assert!(lamd.s.editor.is_lazy_stub("lamd-mode"));
+        // Its exported commands are stubs too (edom's packages R119).
+        assert!(lamd.s.editor.is_lazy_stub("lamd-check"));
+        lamd
+    }
+
+    fn start(tag: &str, how: &str) -> Lamd {
         let dir = TempDir::new(&format!("lamd-{tag}"));
         let p = dir.path().join("p");
         std::fs::create_dir_all(p.join(".git")).unwrap();
@@ -52,8 +83,7 @@ impl Lamd {
         std::fs::write(
             &init,
             format!(
-                "#lang control\n(use-package edom-lamd #:load-path {:?} #:demand #t)\n\
-                 (add-to-list 'auto-mode-alist '(\"\\\\.lamd\\\\'\" . lamd-mode))\n",
+                "#lang control\n(use-package edom-lamd #:load-path {:?} {how}\n",
                 pkg.display()
             ),
         )
@@ -92,11 +122,6 @@ impl Lamd {
         });
         type_text(&mut lamd.s, "yes");
         press(&mut lamd.s, "RET");
-        lamd.until("the package loaded", |s| {
-            s.editor.package_enabled(PACKAGE)
-                && s.editor.command("lamd-check").is_some()
-                && !s.editor.is_lazy_stub("lamd-check")
-        });
         lamd
     }
 

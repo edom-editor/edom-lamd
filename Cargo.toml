@@ -21,12 +21,15 @@ test = false
 doctest = false
 
 [dependencies]
-# Each by path to the edom checkout the package is tested against.
-edom-core = { path = "/Users/stevenschaefer/edom/core" }
-edom-dist = { path = "/Users/stevenschaefer/edom/packages/dist" }
-edom-integration = { path = "/Users/stevenschaefer/edom/tests/integration" }
-edom-lisp-host = { path = "/Users/stevenschaefer/edom/lisp-host" }
-edom-test-support = { path = "/Users/stevenschaefer/edom/tests/support", features = ["editor"] }
+# Each from edom's repository, its main branch (Cargo.lock pins the commit). The tests need
+# an edom with the `lamd` language (its SYN-0010) and lazy major modes (SYN-0011), which
+# edom's main does not have yet: build against a checkout that does with
+# `scripts/dist.sh PATH-TO-THIS-REPOSITORY patch` run in that checkout (README, "Requires").
+edom-core = { git = "https://github.com/edom-editor/edom", branch = "main" }
+edom-dist = { git = "https://github.com/edom-editor/edom", branch = "main" }
+edom-integration = { git = "https://github.com/edom-editor/edom", branch = "main" }
+edom-lisp-host = { git = "https://github.com/edom-editor/edom", branch = "main" }
+edom-test-support = { git = "https://github.com/edom-editor/edom", branch = "main", features = ["editor"] }
 
 [lints.rust]
 unsafe_code = "forbid"

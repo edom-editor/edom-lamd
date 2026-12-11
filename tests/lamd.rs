@@ -23,6 +23,18 @@ fn a_lamd_file_is_in_lamd_mode_with_dash_dash_comments_and_its_keys() {
     assert_ne!(described(&t.s, "C-c C-l").as_deref(), Some("lamd-check"));
 }
 
+/// Declared lazily with `#:mode`, the package loads at the first `.lamd` file, whose buffer
+/// is in `lamd-ts-mode` until then and in `lamd-mode` after (edom's SYN-0011).
+#[test]
+fn a_lazy_declaration_loads_the_package_at_the_first_lamd_file() {
+    let mut t = Lamd::lazy("lazy");
+    let b = t.open(t.sample(), "lamd-mode");
+    assert!(!t.s.editor.is_lazy_stub("lamd-mode"));
+    assert!(!t.s.editor.is_lazy_stub("lamd-check"));
+    assert_eq!(t.s.editor.buffer_language(b), Some(Language::Lamd));
+    assert_eq!(described(&t.s, "C-c C-l").as_deref(), Some("lamd-check"));
+}
+
 #[test]
 fn lamd_check_runs_just_check_on_the_file_from_its_directory() {
     let mut t = Lamd::new("check");

@@ -2,20 +2,23 @@
 ;;; edom-lamd.rkt --- LambekD surface syntax (.lamd): its mode, comments and checker
 ;;
 ;; `lamd-mode` for LambekD files, from the core's `lamd-ts-mode`, which highlights them.
+;; It needs an edom with `lamd-ts-mode` (edom SYN-0010, not on edom's main yet).
 ;; Comments are `--` to the end of the line.
 ;; `lamd-check` runs `just check FILE` and `lamd-generate` runs `just lamd`, both from the
 ;; file's directory, so `just` finds the project's justfile above it, and only where the
 ;; owner trusts the code. A package cannot set auto-mode-alist (decision 0191): the owner's
 ;; init says which files are LambekD, after (use-package edom-lamd ... #:demand #t), with
 ;;   (add-to-list 'auto-mode-alist '("\\.lamd\\'" . lamd-mode))
-;; and not #:mode, whose stub of lamd-mode would make define-derived-mode fail.
+;; or, on an edom with lazy major modes (SYN-0011), with use-package's
+;;   #:mode ("\\.lamd\\'" . lamd-mode)
+;; whose stub of lamd-mode an older edom would not let define-derived-mode replace.
 
 (define-package edom-lamd
   #:version "0.1"
-  #:description "LambekD surface syntax (.lamd): mode, comments, just check"
+  #:description "LambekD surface syntax (.lamd): mode, comments, just check; needs edom's lamd-ts-mode"
   #:powers ((process "just"))
-  ;; lamd-mode is not exported: a stub of a major mode makes its define-derived-mode fail
-  ;; ("lamd-mode is a command already"), so the owner's use-package says #:demand #t.
+  ;; lamd-mode is not exported: on an edom without SYN-0011 its stub would make its
+  ;; define-derived-mode fail ("lamd-mode is a command already"). #:mode stubs it lazily.
   #:exports (#:commands (lamd-check lamd-generate)))
 
 (define-setting check-timeout 600
